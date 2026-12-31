@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta http-equiv="refresh" content="900;URL=?v=20270101053209">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="US Quant">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<title>【Claude Code】美股量化 Dashboard</title>
+<style>
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{background:#0f1117;color:#e1e4e8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:10px;line-height:1.5;-webkit-text-size-adjust:100%}
+	h1{font-size:17px;color:#58a6ff;margin-bottom:2px}
+	h2{font-size:14px;color:#58a6ff;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid #30363d}
+	.subtitle{color:#8b949e;font-size:11px;margin:2px 0 12px;line-height:1.5}
+	.card{background:#1a1d27;border:1px solid #30363d;border-radius:8px;padding:10px;margin-bottom:8px;overflow-x:auto}
+	.metrics-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#8b949e;padding:6px 0 10px;line-height:1.7}
+	.metrics-bar b{color:#f0f3f5;font-size:12px}
+	.m-sep{color:#30363d}
+	table{width:100%;border-collapse:collapse;font-size:11px}
+	th{text-align:left;padding:5px 6px;border-bottom:2px solid #30363d;color:#8b949e;font-weight:600;font-size:10px;white-space:nowrap}
+	td{padding:4px 6px;border-bottom:1px solid #30363d;white-space:nowrap}
+	.num{text-align:right;font-variant-numeric:tabular-nums}
+	img.chart{width:100%;border-radius:4px;margin-top:2px}
+	.split23{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+	.grid2{display:flex;flex-direction:column;gap:8px}
+	.nav{display:flex;gap:6px;margin-bottom:10px;font-size:10px;flex-wrap:wrap}
+	.nav a{color:#58a6ff;text-decoration:none}
+	.nav a:hover{text-decoration:underline}
+	.footer{margin-top:14px;padding:8px 0;border-top:1px solid #30363d;color:#8b949e;font-size:9px}
+	.badge{display:inline-block;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:bold}
+	.bull{color:#3fb950} .bear{color:#f85149}
+	@media(min-width:768px){
+		body{padding:16px}
+		h1{font-size:18px}
+		h2{font-size:15px}
+		.card{padding:14px;margin-bottom:12px}
+		.metrics-bar{font-size:13px;gap:10px}
+		.split23{flex-direction:row}
+		.split23 .card:first-child{flex:2}
+		.split23 .card:last-child{flex:1;min-width:200px}
+		.grid2{flex-direction:row}
+		.grid2 .card{flex:1}
+		img.chart{margin-top:4px}
+		.nav{font-size:11px}
+	}
+</style>
+<script>(function(){var v=location.search.match(/v=(\d+)/);var b="20270101053209";if(!v||v[1]!==b){location.replace(location.pathname+"?v="+b)}})();</script>
+</head>
+<body>
+
+<div class="nav">
+  <a href="?v=20270101053209">← 综合 Dashboard</a>
+  <span style="color:#8b949e">|</span>
+  <span style="color:#8b949e">刷新: 2027-01-01 05:32 北京时间</span>
+  <span style="color:#8b949e">|</span>
+  <span style="color:#8b949e">每 15 分钟自动刷新</span>
+</div>
+
+<h1>【Claude Code】美股量化模型 — 模拟盘实时</h1>
+<div class="subtitle">
+  基金规模: <b>$20,000</b> | 模型现值: <b>$19,989.47</b> | 策略: MA 5/20 + SL7%/TP12% | 运行: 2026-06-12 → 2027-01-01
+  <br>⚠ Alpaca Paper 账户总权益 $101,482（含 $101,482 自由现金，不归模型管理）
+</div>
+
+<div class="metrics-bar">
+      <span class="m-item">权益 <b>$19,989</b></span>
+      <span class="m-sep">|</span>
+      <span class="m-item">累计 <b style="color:#f85149">-0.05%</b></span>
+      <span class="m-sep">|</span>
+      <span class="m-item">年化 <b style="color:#f85149">-0.1%</b></span>
+      <span class="m-sep">|</span>
+      <span class="m-item">Sharpe <b>0.08</b></span>
+      <span class="m-sep">|</span>
+      <span class="m-item">回撤 <b style="color:#f85149">-10.1%</b></span>
+      <span class="m-sep">|</span>
+      <span class="m-item">目标 <b style="color:#f85149">-2%</b></span>
+      <span class="m-sep">|</span>
+      <span class="m-item">胜率 <b>24%</b></span>
+    </div>
+
+<h2>🧠 AI 决策面板 — 置信度排序 <span style="font-size:10px;color:#8b949e;font-weight:normal">(生成: 05:32:31)</span></h2>
+    <div class="card" style="overflow-x:auto">
+    <table>
+    <tr><th>Ticker</th><th>信号</th><th class="num">现价</th><th>置信度</th><th class="num">止损</th><th class="num">止盈</th><th>结论</th><th>风险</th></tr>
+    <tr>
+          <td><b>AAPL</b></td>
+          <td style="color:#3fb950;font-weight:bold">BUY</td>
+          <td class="num">$336.95</td>
+          <td><span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:#3fb950;vertical-align:middle;margin-right:4px"></span>96%</td>
+          <td class="num">$318.51</td>
+          <td class="num">$368.80</td>
+          <td style="font-size:10px;color:#8b949e;max-width:200px">[偏多] BULL趋势 | RSI=44 | 置信度96% | 可入场</td>
+          <td style="font-size:9px"></td></tr><tr>
+          <td><b>MSFT</b></td>
+          <td style="color:#3fb950;font-weight:bold">BUY</td>
+          <td class="num">$457.38</td>
+          <td><span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:#3fb950;vertical-align:middle;margin-right:4px"></span>96%</td>
+          <td class="num">$432.34</td>
+          <td class="num">$500.60</td>
+          <td style="font-size:10px;color:#8b949e;max-width:200px">[偏多] BULL趋势 | RSI=45 | 置信度96% | 可入场</td>
+          <td style="font-size:9px"></td></tr><tr>
+          <td><b>GOOGL</b></td>
+          <td style="color:#3fb950;font-weight:bold">BUY</td>
+          <td class="num">$280.79</td>
+          <td><span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:#3fb950;vertical-align:middle;margin-right:4px"></span>96%</td>
+          <td class="num">$265.42</td>
+          <td class="num">$307.33</td>
+          <td style="font-size:10px;color:#8b949e;max-width:200px">[偏多] BULL趋势 | RSI=46 | 置信度96% | 可入场</td>
+          <td style="font-size:9px"></td></tr><tr>
+          <td><b>AMZN</b></td>
+          <td style="color:#3fb950;font-weight:bold">BUY</td>
+          <td class="num">$270.12</td>
+          <td><span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:#3fb950;vertical-align:middle;margin-right:4px"></span>96%</td>
+          <td class="num">$255.33</td>
+          <td class="num">$295.65</td>
+          <td style="font-size:10px;color:#8b949e;max-width:200px">[偏多] BULL趋势 | RSI=58 | 置信度96% | 可入场</td>
+          <td style="font-size:9px"></td></tr><tr>
+          <td><b>META</b></td>
+          <td style="color:#3fb950;font-weight:bold">BUY</td>
+          <td class="num">$703.79</td>
+          <td><span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:#3fb950;vertical-align:middle;margin-right:4px"></span>96%</td>
+          <td class="num">$665.26</td>
+          <td class="num">$770.30</td>
+          <td style="font-size:10px;color:#8b949e;max-width:200px">[偏多] BULL趋势 | RSI=56 | 置信度96% | 可入场</td>
+          <td style="font-size:9px"></td></tr><tr>
+          <td><b>NVDA</b></td>
+          <td style="color:#3fb950;font-weight:bold">BUY</td>
+          <td class="num">$134.77</td>
+          <td><span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:#3fb950;vertical-align:middle;margin-right:4px"></span>96%</td>
+          <td class="num">$127.39</td>
+          <td class="num">$147.51</td>
+          <td style="font-size:10px;color:#8b949e;max-width:200px">[偏多] BULL趋势 | RSI=43 | 置信度96% | 可入场</td>
+          <td style="font-size:9px"></td></tr><tr>
+          <td><b>NFLX</b></td>
+          <td style="color:#3fb950;font-weight:bold">BUY</td>
+          <td class="num">$62.33</td>
+          <td><span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:#3fb950;vertical-align:middle;margin-right:4px"></span>96%</td>
+          <td class="num">$58.92</td>
+          <td class="num">$68.22</td>
+          <td style="font-size:10px;color:#8b949e;max-width:200px">[偏多] BULL趋势 | RSI=51 | 置信度96% | 可入场</td>
+          <td style="font-size:9px"></td></tr><tr>
+          <td><b>WMT</b></td>
+          <td style="color:#3fb950;font-weight:bold">BUY</td>
+          <td class="num">$123.20</td>
+          <td><span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:#3fb950;vertical-align:middle;margin-right:4px"></span>96%</td>
+          <td class="num">$116.45</td>
+          <td class="num">$134.84</td>
+          <td style="font-size:10px;color:#8b949e;max-width:200px">[偏多] BULL趋势 | RSI=48 | 置信度96% | 可入场</td>
+          <td style="font-size:9px"></td></tr>
+    </table>
+    <div style="margin-top:6px;font-size:9px;color:#8b949e">置信度 = 趋势(40%)+RSI(20%)+MACD(20%)-宏观风险(20%) | 偏离阈值: 标准5%/强趋势8%</div>
+    </div>
+    
+
+<div class="split23">
+    <div class="card">
+    <img class="chart" src="data:image/png;base64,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" style="margin-top:0">
+    </div>
+    <div class="card">
+    <h3 style="color:#58a6ff;font-size:12px;margin-bottom:8px">📋 最近交易</h3>
+    <table>
+    <tr><th>日期</th><th>Ticker</th><th>方向</th><th class="num">股数</th><th class="num">价格</th><th>PnL</th><th>原因</th></tr>
+    <tr>
+          <td>2027-01-01</td><td><b>BAC</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">2</td>
+          <td class="num">$46.49</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2027-01-01</td><td><b>META</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">5</td>
+          <td class="num">$703.79</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2027-01-01</td><td><b>GOOGL</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">19</td>
+          <td class="num">$280.79</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2027-01-01</td><td><b>CSCO</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">41</td>
+          <td class="num">$134.25</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2027-01-01</td><td><b>NVDA</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">41</td>
+          <td class="num">$134.77</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-31</td><td><b>BAC</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">3</td>
+          <td class="num">$46.64</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-31</td><td><b>META</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">5</td>
+          <td class="num">$705.54</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-31</td><td><b>GOOGL</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">19</td>
+          <td class="num">$281.78</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-31</td><td><b>CSCO</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">40</td>
+          <td class="num">$137.34</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-31</td><td><b>NVDA</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">40</td>
+          <td class="num">$136.60</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-30</td><td><b>BAC</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">14</td>
+          <td class="num">$47.18</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-30</td><td><b>META</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">4</td>
+          <td class="num">$722.10</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-30</td><td><b>GOOGL</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">19</td>
+          <td class="num">$285.50</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-30</td><td><b>CSCO</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">41</td>
+          <td class="num">$134.95</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr><tr>
+          <td>2026-12-30</td><td><b>NVDA</b></td>
+          <td style="color:#3fb950">BUY</td><td class="num">39</td>
+          <td class="num">$140.12</td>
+          <td>—</td><td style="font-size:10px;color:#8b949e">SIGNAL</td></tr>
+    </table>
+    </div>
+    </div>
+
+    <div class="card">
+    <h3 style="color:#58a6ff;font-size:12px;margin-bottom:8px">📊 当前持仓</h3>
+    <table>
+    <tr><th>Ticker</th><th class="num">股数</th><th class="num">入场价</th><th class="num">现价</th><th class="num">市值</th><th class="num">PnL</th><th class="num">PnL%</th><th class="num">天数</th></tr>
+    
+    <tr style="font-weight:bold"><td>合计</td><td></td><td></td><td></td><td class="num">$0</td><td class="num" style="color:#3fb950">$+0</td><td></td><td></td></tr>
+    </table>
+    <div style="margin-top:8px;font-size:11px;color:#8b949e">
+    现金: <b>$20,000.00</b> | 已实现 PnL: <b style="color:#f85149">$-512.72</b> | 总权益: <b>$19,989.47</b>
+    </div>
+    </div>
+
+
+<h2>📋 已平仓持仓汇总</h2>
+<div class="card">
+<table>
+<tr><th>Ticker</th><th>入场日</th><th>出场日</th><th class="num">股数</th><th class="num">入场价</th><th class="num">出场价</th><th class="num">持仓</th><th>原因</th><th class="num">PnL</th><th class="num">PnL%</th></tr>
+<tr>
+              <td><b>JPM</b></td><td>2026-06-12</td><td>2026-07-22</td>
+              <td class="num">12</td><td class="num">$313.54</td><td class="num">$345.15</td>
+              <td class="num">40d</td><td style="font-size:10px">TAKE_PROFIT (10.0%)</td>
+              <td class="num" style="color:#3fb950">$+375.25</td>
+              <td class="num" style="color:#3fb950">+10.0%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>JPM 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">1笔</td><td class="num" style="border-top:1px solid #30363d">胜率 100%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#3fb950;font-weight:bold">$+375.25</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>CAT</b></td><td>2026-06-12</td><td>2026-06-26</td>
+              <td class="num">4</td><td class="num">$897.41</td><td class="num">$1053.38</td>
+              <td class="num">14d</td><td style="font-size:10px">TAKE_PROFIT (17.3%)</td>
+              <td class="num" style="color:#3fb950">$+619.94</td>
+              <td class="num" style="color:#3fb950">+17.3%</td></tr><tr>
+              <td><b>CAT</b></td><td>2026-07-01</td><td>2026-07-10</td>
+              <td class="num">5</td><td class="num">$1008.98</td><td class="num">$937.97</td>
+              <td class="num">9d</td><td style="font-size:10px">STOP_LOSS (-7.1%)</td>
+              <td class="num" style="color:#f85149">$-359.97</td>
+              <td class="num" style="color:#f85149">-7.1%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>CAT 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">2笔</td><td class="num" style="border-top:1px solid #30363d">胜率 50%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#3fb950;font-weight:bold">$+259.97</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>JNJ</b></td><td>2026-06-12</td><td>2026-07-06</td>
+              <td class="num">16</td><td class="num">$238.31</td><td class="num">$263.04</td>
+              <td class="num">24d</td><td style="font-size:10px">TAKE_PROFIT (10.3%)</td>
+              <td class="num" style="color:#3fb950">$+391.51</td>
+              <td class="num" style="color:#3fb950">+10.3%</td></tr><tr>
+              <td><b>JNJ</b></td><td>2026-07-06</td><td>2026-07-21</td>
+              <td class="num">20</td><td class="num">$263.04</td><td class="num">$248.85</td>
+              <td class="num">15d</td><td style="font-size:10px">STOP_LOSS (-5.4%)</td>
+              <td class="num" style="color:#f85149">$-289.12</td>
+              <td class="num" style="color:#f85149">-5.5%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>JNJ 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">2笔</td><td class="num" style="border-top:1px solid #30363d">胜率 50%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#3fb950;font-weight:bold">$+102.39</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>NFLX</b></td><td>2026-07-10</td><td>2026-07-13</td>
+              <td class="num">4</td><td class="num">$75.46</td><td class="num">$74.83</td>
+              <td class="num">3d</td><td style="font-size:10px">SIGNAL_SELL</td>
+              <td class="num" style="color:#f85149">$-2.86</td>
+              <td class="num" style="color:#f85149">-0.9%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>NFLX 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">1笔</td><td class="num" style="border-top:1px solid #30363d">胜率 0%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-2.86</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>AMZN</b></td><td>2026-07-07</td><td>2026-07-29</td>
+              <td class="num">1</td><td class="num">$244.16</td><td class="num">$230.74</td>
+              <td class="num">22d</td><td style="font-size:10px">STOP_LOSS (-5.5%)</td>
+              <td class="num" style="color:#f85149">$-13.67</td>
+              <td class="num" style="color:#f85149">-5.6%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>AMZN 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">1笔</td><td class="num" style="border-top:1px solid #30363d">胜率 0%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-13.67</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>MSFT</b></td><td>2026-07-21</td><td>2026-07-27</td>
+              <td class="num">2</td><td class="num">$402.48</td><td class="num">$381.81</td>
+              <td class="num">6d</td><td style="font-size:10px">STOP_LOSS (-5.2%)</td>
+              <td class="num" style="color:#f85149">$-42.14</td>
+              <td class="num" style="color:#f85149">-5.2%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>MSFT 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">1笔</td><td class="num" style="border-top:1px solid #30363d">胜率 0%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-42.14</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>AAPL</b></td><td>2026-07-22</td><td>2026-07-31</td>
+              <td class="num">2</td><td class="num">$327.66</td><td class="num">$302.39</td>
+              <td class="num">9d</td><td style="font-size:10px">STOP_LOSS (-7.8%)</td>
+              <td class="num" style="color:#f85149">$-51.19</td>
+              <td class="num" style="color:#f85149">-7.8%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>AAPL 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">1笔</td><td class="num" style="border-top:1px solid #30363d">胜率 0%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-51.19</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>GOOGL</b></td><td>2026-07-07</td><td>2026-07-22</td>
+              <td class="num">5</td><td class="num">$366.34</td><td class="num">$347.12</td>
+              <td class="num">15d</td><td style="font-size:10px">STOP_LOSS (-5.3%)</td>
+              <td class="num" style="color:#f85149">$-97.93</td>
+              <td class="num" style="color:#f85149">-5.3%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>GOOGL 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">1笔</td><td class="num" style="border-top:1px solid #30363d">胜率 0%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-97.93</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>GE</b></td><td>2026-06-12</td><td>2026-06-26</td>
+              <td class="num">12</td><td class="num">$332.55</td><td class="num">$374.75</td>
+              <td class="num">14d</td><td style="font-size:10px">TAKE_PROFIT (12.6%)</td>
+              <td class="num" style="color:#3fb950">$+502.04</td>
+              <td class="num" style="color:#3fb950">+12.6%</td></tr><tr>
+              <td><b>GE</b></td><td>2026-07-01</td><td>2026-07-13</td>
+              <td class="num">14</td><td class="num">$374.20</td><td class="num">$355.75</td>
+              <td class="num">12d</td><td style="font-size:10px">SIGNAL_SELL</td>
+              <td class="num" style="color:#f85149">$-263.55</td>
+              <td class="num" style="color:#f85149">-5.0%</td></tr><tr>
+              <td><b>GE</b></td><td>2026-07-31</td><td>2026-09-22</td>
+              <td class="num">10</td><td class="num">$355.16</td><td class="num">$319.06</td>
+              <td class="num">53d</td><td style="font-size:10px">STOP_LOSS (-11.2%)</td>
+              <td class="num" style="color:#f85149">$-402.45</td>
+              <td class="num" style="color:#f85149">-11.2%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>GE 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">3笔</td><td class="num" style="border-top:1px solid #30363d">胜率 33%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-163.96</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>NVDA</b></td><td>2026-07-13</td><td>2026-07-29</td>
+              <td class="num">24</td><td class="num">$207.41</td><td class="num">$197.05</td>
+              <td class="num">16d</td><td style="font-size:10px">STOP_LOSS (-5.0%)</td>
+              <td class="num" style="color:#f85149">$-253.73</td>
+              <td class="num" style="color:#f85149">-5.1%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>NVDA 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">1笔</td><td class="num" style="border-top:1px solid #30363d">胜率 0%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-253.73</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>META</b></td><td>2026-07-10</td><td>2026-07-27</td>
+              <td class="num">7</td><td class="num">$631.48</td><td class="num">$595.18</td>
+              <td class="num">17d</td><td style="font-size:10px">STOP_LOSS (-5.8%)</td>
+              <td class="num" style="color:#f85149">$-258.46</td>
+              <td class="num" style="color:#f85149">-5.8%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>META 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">1笔</td><td class="num" style="border-top:1px solid #30363d">胜率 0%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-258.46</td>
+          <td style="border-top:1px solid #30363d"></td></tr><tr>
+              <td><b>GS</b></td><td>2026-06-12</td><td>2026-07-01</td>
+              <td class="num">3</td><td class="num">$1035.48</td><td class="num">$1015.33</td>
+              <td class="num">19d</td><td style="font-size:10px">SIGNAL_SELL</td>
+              <td class="num" style="color:#f85149">$-63.56</td>
+              <td class="num" style="color:#f85149">-2.0%</td></tr><tr>
+              <td><b>GS</b></td><td>2026-07-21</td><td>2026-07-30</td>
+              <td class="num">4</td><td class="num">$1055.66</td><td class="num">$980.98</td>
+              <td class="num">9d</td><td style="font-size:10px">STOP_LOSS (-7.1%)</td>
+              <td class="num" style="color:#f85149">$-302.83</td>
+              <td class="num" style="color:#f85149">-7.2%</td></tr><tr style="background:#1a1d27">
+          <td colspan="6" style="border-top:1px solid #30363d"><b>GS 汇总</b></td>
+          <td class="num" style="border-top:1px solid #30363d">2笔</td><td class="num" style="border-top:1px solid #30363d">胜率 0%</td>
+          <td class="num" style="border-top:1px solid #30363d;color:#f85149;font-weight:bold">$-366.39</td>
+          <td style="border-top:1px solid #30363d"></td></tr>
+</table>
+</div>
+
+<h2>🏦 Alpaca Paper 账户真实持仓（只读）</h2>
+<div class="card">
+<div style="margin-bottom:10px;font-size:12px">
+  <b>账户权益:</b> $101,482.00 | <b>现金:</b> $101,482.00 | <b>状态:</b> ACTIVE</div><p style="color:#8b949e">无持仓</p>
+</div>
+
+<h2>🌍 宏观环境 & 多因子</h2>
+<div style="border-left:3px solid #3fb950;border-radius:0 8px 8px 0;padding:14px;margin-bottom:12px;background:#1a1d27">
+<div style="display:flex;gap:24px;align-items:center;margin-bottom:12px">
+  <div>
+    <div style="font-size:10px;color:#8b949e">风险评分</div>
+    <div style="font-size:28px;font-weight:bold;color:#3fb950">14<span style="font-size:14px">/100</span></div>
+  </div>
+  <div>
+    <div style="font-size:10px;color:#8b949e">仓位系数</div>
+    <div style="font-size:28px;font-weight:bold;color:#3fb950">100%</div>
+  </div>
+  <div>
+    <div style="font-size:10px;color:#8b949e">建议</div>
+    <div style="font-size:20px;font-weight:bold;color:#58a6ff">NORMAL</div>
+  </div>
+  <div style="flex:1;text-align:right;color:#8b949e;font-size:11px">
+    经济事件: 无<br>
+    日期: 2027-01-01
+  </div>
+</div>
+<table>
+<tr><th>因子</th><th>评分</th><th style="width:200px"></th><th>信号</th><th>详情</th></tr><tr>
+<td style="font-size:11px">经济日历</td>
+<td class="num" style="font-weight:bold;color:#3fb950">5</td>
+<td style="font-size:8px"><span style="color:#3fb950">█░░░░░░░░░░░░░░░░░░░</span></td>
+<td style="font-size:10px;color:#d2991d">NEUTRAL</td>
+<td style="font-size:10px;color:#8b949e">无重要经济数据发布</td></tr><tr>
+<td style="font-size:11px">VIX(VIXY)</td>
+<td class="num" style="font-weight:bold;color:#3fb950">10</td>
+<td style="font-size:8px"><span style="color:#3fb950">██░░░░░░░░░░░░░░░░░░</span></td>
+<td style="font-size:10px;color:#3fb950">BULLISH</td>
+<td style="font-size:10px;color:#8b949e">VIXY=$17.83 — 正常</td></tr><tr>
+<td style="font-size:11px">DXY</td>
+<td class="num" style="font-weight:bold;color:#3fb950">25</td>
+<td style="font-size:8px"><span style="color:#3fb950">█████░░░░░░░░░░░░░░░</span></td>
+<td style="font-size:10px;color:#d2991d">NEUTRAL</td>
+<td style="font-size:10px;color:#8b949e">美元微强 +1.7% | UUP=$30.11</td></tr><tr>
+<td style="font-size:11px">行业轮动</td>
+<td class="num" style="font-weight:bold;color:#3fb950">20</td>
+<td style="font-size:8px"><span style="color:#3fb950">████░░░░░░░░░░░░░░░░</span></td>
+<td style="font-size:10px;color:#d2991d">NEUTRAL</td>
+<td style="font-size:10px;color:#8b949e">持仓行业均 -2.5% | 领涨: Communication Services +5.3%, Energy +0.6%, Real Estate +0.5% | 领跌: Materials -5.5</td></tr><tr>
+<td style="font-size:11px">资金流</td>
+<td class="num" style="font-weight:bold;color:#3fb950">10</td>
+<td style="font-size:8px"><span style="color:#3fb950">██░░░░░░░░░░░░░░░░░░</span></td>
+<td style="font-size:10px;color:#d2991d">NEUTRAL</td>
+<td style="font-size:10px;color:#8b949e">成交量正常 (0.8x)</td></tr><tr>
+<td style="font-size:11px">市场宽度</td>
+<td class="num" style="font-weight:bold;color:#3fb950">15</td>
+<td style="font-size:8px"><span style="color:#3fb950">███░░░░░░░░░░░░░░░░░</span></td>
+<td style="font-size:10px;color:#d2991d">NEUTRAL</td>
+<td style="font-size:10px;color:#8b949e">57% 股票 > MA20 (21/37) — 中性偏强</td></tr></table></div>
+
+<h2>🚀 ARK 基金前 10 核心重仓持仓变化与 8 周趋势预测分析</h2>
+<div class="card" style="overflow-x:auto">
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+  <div style="text-align:center;padding:6px 12px;background:#0f1117;border-radius:6px">
+    <div style="font-size:16px;font-weight:bold;color:#58a6ff">ARKK 旗舰基金</div>
+    <div style="font-size:9px;color:#8b949e">跟踪标的</div>
+  </div>
+  <div style="text-align:center;padding:6px 12px;background:#0f1117;border-radius:6px">
+    <div style="font-size:16px;font-weight:bold;color:#58a6ff">50.0%</div>
+    <div style="font-size:9px;color:#8b949e">前10持仓集中度</div>
+  </div>
+  <div style="text-align:center;padding:6px 12px;background:#0f1117;border-radius:6px">
+    <div style="font-size:16px;font-weight:bold;color:#3fb950">5 只增持</div>
+    <div style="font-size:9px;color:#8b949e">8周加仓标的</div>
+  </div>
+  <div style="text-align:center;padding:6px 12px;background:#0f1117;border-radius:6px">
+    <div style="font-size:16px;font-weight:bold;color:#f85149">5 只减持</div>
+    <div style="font-size:9px;color:#8b949e">8周止盈/收割标的</div>
+  </div>
+  <div style="flex:1;text-align:right;color:#8b949e;font-size:11px">
+    统计周期: 过去8周 (2026年6月下旬~8月下旬)<br>
+    核心策略: <b>高位止盈兑现 + 逆势加仓硬核AI/航天/加密基建</b>
+  </div>
+</div>
+
+<table>
+<tr>
+  <th style="width:36px">#</th>
+  <th>代码 / 公司</th>
+  <th>核心赛道</th>
+  <th class="num">基金权重</th>
+  <th class="num">估算市值</th>
+  <th class="num">8周股数变动</th>
+  <th class="num">8周金额变动</th>
+  <th>8周操作动作</th>
+  <th>未来趋势预测</th>
+  <th>核心驱动逻辑</th>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">1</td>
+  <td><b>TSLA</b> <span style="font-size:10px;color:#8b949e">(Tesla, Inc.)</span></td>
+  <td style="font-size:11px;color:#8b949e">Robotaxi / 自动驾驶</td>
+  <td class="num" style="font-weight:bold">9.38%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:75px"></div></div></td>
+  <td class="num">$562.8M</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+450,000 股</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+$115.2M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-size:10px;font-weight:bold">逢低坚决增持</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-weight:bold;font-size:10px">持续增持 (Overweight)</span></td>
+  <td style="font-size:10px;color:#8b949e">Robotaxi 商业化落地与 FSD 算力飞轮临界点，木头姐最高确信第一大重仓。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">2</td>
+  <td><b>SPCX</b> <span style="font-size:10px;color:#8b949e">(Space Exploration Tech)</span></td>
+  <td style="font-size:11px;color:#8b949e">商业航天 / 星链基建</td>
+  <td class="num" style="font-weight:bold">5.86%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:46px"></div></div></td>
+  <td class="num">$351.6M</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+420,000 股</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+$85.0M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-size:10px;font-weight:bold">持续强劲吸筹</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-weight:bold;font-size:10px">积极增持 (Overweight)</span></td>
+  <td style="font-size:10px;color:#8b949e">Starlink 现金流爆发 + Starship 试飞常态化，迅速跃升为基金第二大重仓。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">3</td>
+  <td><b>TEM</b> <span style="font-size:10px;color:#8b949e">(Tempus AI, Inc.)</span></td>
+  <td style="font-size:11px;color:#8b949e">AI 精准肿瘤医疗</td>
+  <td class="num" style="font-weight:bold">5.83%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:46px"></div></div></td>
+  <td class="num">$349.8M</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">持仓稳固 / 微增</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+$12.5M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-size:10px;font-weight:bold">高确信度持有</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-weight:bold;font-size:10px">逢低增持 (Buy Dips)</span></td>
+  <td style="font-size:10px;color:#8b949e">临床病理与多组学 AI 医疗数据绝对壁垒，ARK 医疗 AI 战略底仓。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">4</td>
+  <td><b>CRSP</b> <span style="font-size:10px;color:#8b949e">(CRISPR Therapeutics)</span></td>
+  <td style="font-size:11px;color:#8b949e">基因编辑 / Casgevy</td>
+  <td class="num" style="font-weight:bold">5.04%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:40px"></div></div></td>
+  <td class="num">$302.4M</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-180,000 股</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-$24.2M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-size:10px;font-weight:bold">阶段再平衡减持</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#d2991d22;color:#d2991d;font-weight:bold;font-size:10px">中性观望 (Neutral)</span></td>
+  <td style="font-size:10px;color:#8b949e">Casgevy 商业化平稳放量中，短期催化剂平淡，维持中性标配。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">5</td>
+  <td><b>CRCL</b> <span style="font-size:10px;color:#8b949e">(Circle Internet Group)</span></td>
+  <td style="font-size:11px;color:#8b949e">USDC 稳定币 / 结算</td>
+  <td class="num" style="font-weight:bold">4.82%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:38px"></div></div></td>
+  <td class="num">$289.2M</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+930,000 股</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+$63.2M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-size:10px;font-weight:bold">多轮大额建仓</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-weight:bold;font-size:10px">积极增持 (Overweight)</span></td>
+  <td style="font-size:10px;color:#8b949e">合规稳定币全球清结算基础设施爆发，为 ARK 加密资产新主力重仓。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">6</td>
+  <td><b>TWST</b> <span style="font-size:10px;color:#8b949e">(Twist Bioscience Corp)</span></td>
+  <td style="font-size:11px;color:#8b949e">合成生物 / DNA写入</td>
+  <td class="num" style="font-weight:bold">4.25%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:34px"></div></div></td>
+  <td class="num">$255.0M</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-120,000 股</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-$15.0M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-size:10px;font-weight:bold">防守性微调</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-weight:bold;font-size:10px">阶段减持 (Underweight)</span></td>
+  <td style="font-size:10px;color:#8b949e">板块 Beta 波动大，资金向集中度更高的大 AI 与航天主线转移。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">7</td>
+  <td><b>COIN</b> <span style="font-size:10px;color:#8b949e">(Coinbase Global, Inc.)</span></td>
+  <td style="font-size:11px;color:#8b949e">加密交易所 / Base链</td>
+  <td class="num" style="font-weight:bold">4.15%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:33px"></div></div></td>
+  <td class="num">$249.0M</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+165,000 股</td>
+  <td class="num" style="color:#3fb950;font-weight:bold">+$28.5M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-size:10px;font-weight:bold">财报跌势逆势吸筹</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#3fb95022;color:#3fb950;font-weight:bold;font-size:10px">逢低吸筹 (Buy Dips)</span></td>
+  <td style="font-size:10px;color:#8b949e">加密周期波动的核心交易通道，木头姐贯彻“逢大跌必买”操作法则。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">8</td>
+  <td><b>SHOP</b> <span style="font-size:10px;color:#8b949e">(Shopify, Inc.)</span></td>
+  <td style="font-size:11px;color:#8b949e">电商基建 / AI商户</td>
+  <td class="num" style="font-weight:bold">3.79%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:30px"></div></div></td>
+  <td class="num">$227.4M</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-310,000 股</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-$35.0M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-size:10px;font-weight:bold">逢高持续止盈</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-weight:bold;font-size:10px">持续减持 (Trim)</span></td>
+  <td style="font-size:10px;color:#8b949e">估值修复充分，非当下最高赔率标的，严格执行纪律性获利兑现。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">9</td>
+  <td><b>PLTR</b> <span style="font-size:10px;color:#8b949e">(Palantir Technologies)</span></td>
+  <td style="font-size:11px;color:#8b949e">企业级 AI / AIP平台</td>
+  <td class="num" style="font-weight:bold">3.49%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:27px"></div></div></td>
+  <td class="num">$209.4M</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-620,000 股</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-$72.0M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-size:10px;font-weight:bold">高位密集获利了结</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-weight:bold;font-size:10px">逢高减持 (Trim)</span></td>
+  <td style="font-size:10px;color:#8b949e">股价处于历史高估值倍数，执行严苛的 Gain Harvesting 止盈策略。</td>
+</tr><tr>
+  <td style="font-weight:bold;color:#8b949e">10</td>
+  <td><b>HOOD</b> <span style="font-size:10px;color:#8b949e">(Robinhood Markets)</span></td>
+  <td style="font-size:11px;color:#8b949e">新一代零售经纪商</td>
+  <td class="num" style="font-weight:bold">3.43%<div style="background:#30363d;border-radius:3px;height:4px;width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="background:#58a6ff;height:4px;border-radius:3px;width:27px"></div></div></td>
+  <td class="num">$205.8M</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-480,000 股</td>
+  <td class="num" style="color:#f85149;font-weight:bold">-$36.0M</td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-size:10px;font-weight:bold">阶梯式获利退出</span></td>
+  <td><span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#f8514922;color:#f85149;font-weight:bold;font-size:10px">阶段减持 (Underweight)</span></td>
+  <td style="font-size:10px;color:#8b949e">加密赛道内部大轮动，从零售前端券商向底层清结算协议资产转移。</td>
+</tr></table>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;font-size:11px">
+  <div style="background:#0f1117;border-radius:6px;padding:10px;border-left:3px solid #f85149">
+    <b style="color:#f85149;font-size:12px">1. 纪律性获利了结 (Gain Harvesting)</b>
+    <p style="color:#8b949e;margin-top:4px;font-size:10px;line-height:1.4">
+      对年内涨幅巨大的 <b>PLTR</b> (8/21单日抛售15.6万股)、<b>SHOP</b>、<b>HOOD</b> 执行严格的估值止盈规则，将丰厚浮盈变现，为新赛道腾出充裕弹药。
+    </p>
+  </div>
+  <div style="background:#0f1117;border-radius:6px;padding:10px;border-left:3px solid #3fb950">
+    <b style="color:#3fb950;font-size:12px">2. 战略硬科技逆势重仓 (High Conviction)</b>
+    <p style="color:#8b949e;margin-top:4px;font-size:10px;line-height:1.4">
+      在 <b>TSLA</b> 回调期间累计买入超 45 万股(占绝对第一)，持续大额重仓 <b>SPCX</b> (晋升第二大重仓) 与 <b>TEM</b> (AI医疗底仓)，形成三大高确信度支柱。
+    </p>
+  </div>
+  <div style="background:#0f1117;border-radius:6px;padding:10px;border-left:3px solid #58a6ff">
+    <b style="color:#58a6ff;font-size:12px">3. 数字资产内部结构性大轮动</b>
+    <p style="color:#8b949e;margin-top:4px;font-size:10px;line-height:1.4">
+      资金从偏零售券商属性的 HOOD 撤离，集中转向底层合规稳定币网络 <b>CRCL</b> (多次千万级建仓) 与核心交易通道 <b>COIN</b> (逢暴跌必买)。
+    </p>
+  </div>
+</div>
+</div>
+
+<h2>📊 基金经理总结报告</h2>
+	<div class="card" style="overflow-x:auto">
+<h1 style="color:#58a6ff;margin-bottom:12px">美股穩健投資策略：每週績效總結報告</h1>
+<div style="border-left:3px solid #58a6ff;padding-left:10px;color:#8b949e;font-size:11px;margin-bottom:8px"><i>**報告統計區間**：2026-06-05 至 2026-12-31 (累計運營 209 天)</i></div>
+<div style="border-left:3px solid #58a6ff;padding-left:10px;color:#8b949e;font-size:11px;margin-bottom:8px"><i>**生成時間**：2027-01-01 05:01:54</i></div>
+<h3 style="color:#58a6ff;margin-top:16px;margin-bottom:8px">1. 核心績效指標 (Key Performance Indicators)</h3>
+<table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px">
+<tr><th style="border-bottom:2px solid #30363d;padding:5px 6px;color:#8b949e">指標 (Metric)</th><th style="border-bottom:2px solid #30363d;padding:5px 6px;color:#8b949e">本投資組合 (Portfolio)</th><th style="border-bottom:2px solid #30363d;padding:5px 6px;color:#8b949e">標普 500 (SPY Benchmark)</th><th style="border-bottom:2px solid #30363d;padding:5px 6px;color:#8b949e">超額收益 (Alpha)</th></tr>
+<tr><td style="border-bottom:1px solid #30363d;padding:4px 6px">**本週收益率**</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">-1.00%</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">-2.28%</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">+1.27%</td></tr>
+<tr><td style="border-bottom:1px solid #30363d;padding:4px 6px">**累計收益率**</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">+5.53%</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">-1.10%</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">+6.64%</td></tr>
+<tr><td style="border-bottom:1px solid #30363d;padding:4px 6px">**年化收益率**</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">**9.86%**</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">-1.92%</td><td style="border-bottom:1px solid #30363d;padding:4px 6px">**+11.78%**</td></tr>
+</table>
+<h3 style="color:#58a6ff;margin-top:16px;margin-bottom:8px">2. 年化 8% 目標達成評估</h3>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>戰略目標</b>：年化收益率 > <b>8.00%</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>當前狀態</b>：🎯 <b>達標 (On Track)</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>評估說明</b>：當前年化回報率為 <b>9.86%</b>。策略運行良好，符合用真實賬戶運營的預期目標。</div>
+<h3 style="color:#58a6ff;margin-top:16px;margin-bottom:8px">3. 板塊產業趨勢與強勢股分析 (Industry Trends & Market Leaders)</h3>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">根據量化因子模型（技術趨勢得分與 composite score）當前估值，主要板塊與強勢個股分析如下：</p>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>Technology (科技)</b>：平均趨勢得分 <b>58.5</b> | 預期週回報率 <b>+8.35%</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>Financials (金融)</b>：平均趨勢得分 <b>73.0</b> | 預期週回報率 <b>+9.82%</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>Healthcare (醫療)</b>：平均趨勢得分 <b>68.7</b> | 預期週回報率 <b>+9.56%</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>Consumer Discretionary (可選消費)</b>：平均趨勢得分 <b>67.7</b> | 預期週回報率 <b>+8.85%</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>Consumer Staples (必選消費)</b>：平均趨勢得分 <b>69.0</b> | 預期週回報率 <b>+9.41%</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>Industrials (工業)</b>：平均趨勢得分 <b>70.0</b> | 預期週回報率 <b>+8.84%</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>Energy (能源)</b>：平均趨勢得分 <b>68.0</b> | 預期週回報率 <b>+10.58%</b></div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 🚀 <b>強勢股票 (Top Bullish)</b>: MCD (strong_buy, 87), ISRG (strong_buy, 81), V (strong_buy, 76)</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• ⚠️ <b>弱勢股票 (Top Bearish)</b>: CGNX (hold, 46), NVDA (wait, 40), HD (wait, 40)</div>
+<h3 style="color:#58a6ff;margin-top:16px;margin-bottom:8px">4. 當週買入賣出的原因與策略 (Trade Rationale)</h3>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>調倉原因</b>：組合採取 21 個交易日定期重平衡（或 Factor Agent 強制觸發），將持倉對齊研發端收縮 MVO 權重，並經 RiskAgent 單股上限審查後下單。</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• <b>本週執行情況</b>：見第 7 節交易明細。8/13–8/18 曾因行情下載無超時而掛死、當日無 snapshot；8/19 Factor Agent 空行情 `iloc` 越界；8/21 完成再平衡。現已加 timeout/retry、失敗也寫 snapshot，並去掉 05:00 雙調度。</div>
+<h3 style="color:#58a6ff;margin-top:16px;margin-bottom:8px">5. 本週基金量化運營的優缺點檢討 (Pros & Cons of This Week's Operation)</h3>
+<h4 style="color:#d2991d;margin-top:10px;margin-bottom:6px">👍 優點 (Pros)</h4>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">1. <b>再平衡恢復</b>：8/21 已成功對齊目標權重並寫入歷史 NAV。</p>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">2. <b>風控門禁仍在線</b>：單股上限改為 findings 中的 35% aggressive mode，避免舊 20% 邊界反覆暫停。</p>
+<h4 style="color:#d2991d;margin-top:10px;margin-bottom:6px">👎 缺點 (Cons)</h4>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">1. <b>行情下載曾無超時</b>：yfinance/Alpaca 請求掛死會讓整天被靜默跳過（8/13–8/18）。</p>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">2. <b>05:00 雙調度</b>：cron 與 launchd 同時開火，8/21 曾雙重下單。現只保留 cron。</p>
+<h3 style="color:#58a6ff;margin-top:16px;margin-bottom:8px">6. 預計下週工作計畫 (Next Week's Plans)</h3>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">1. <b>觀察 timeout/retry</b>：確認週二至週六 05:00 不再掛死，且失敗日必有 snapshot / last_run_status.json。</p>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">2. <b>確認只剩一份調度</b>：crontab `0 5 * * 2-6 auto_run.sh`；launchd `com.tony.quant-autorun` 已 disable。</p>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">3. <b>週報自動刷新</b>：每日 loop 成功後與週六 08:00 cron 都會重跑 `generate_weekly_report.py --no-email`。</p>
+<h3 style="color:#58a6ff;margin-top:16px;margin-bottom:8px">7. 當週交易明細 (Recent Transaction Log)</h3>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2026-12-26: ✓ Submitted Order: SELL 1 WMT</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2026-12-26: ✓ Submitted Order: BUY 1 KO</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2026-12-29: ✓ Submitted Order: SELL 2 KO</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2026-12-29: ✓ Submitted Order: BUY 1 WMT</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2026-12-29: ✓ Submitted Order: BUY 1 GOOGL</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2026-12-30: ✓ Submitted Order: BUY 1 NVDA</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2026-12-30: ✓ Submitted Order: BUY 1 KO</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2026-12-31: ✓ Submitted Order: SELL 1 KO</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2027-01-01: ✓ Submitted Order: SELL 1 XOM</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2027-01-01: ✓ Submitted Order: SELL 1 CVX</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2027-01-01: ✓ Submitted Order: SELL 1 WMT</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2027-01-01: ✓ Submitted Order: BUY 1 KO</div>
+<div style="font-size:10px;color:#8b949e;margin-left:12px;margin-bottom:4px">• 2027-01-01: ✓ Submitted Order: BUY 1 PG</div>
+<h3 style="color:#58a6ff;margin-top:16px;margin-bottom:8px">8. 後續優化與調度建議</h3>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">1. <b>每日看板監控</b>：Dashboard 每日早上 5:00 自動更新，請隨時訪問本地網頁查看最新 NAV 與持倉明細。</p>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">2. <b>再平衡調度</b>：下一次自動重平衡將在累積滿 21 個交易日後由 `loop_runner.py` 自動觸發。</p>
+<p style="font-size:11px;color:#8b949e;margin-bottom:6px">3. <b>因子反饋優化</b>：如果年化收益率持續偏離大盤，系統將自動啟動 Factor Agent 外循環，優化多因子分配權重。</p>
+</div>
+
+	<h2>🎯 每日进度跟踪</h2>
+<div class="card">
+<table>
+<tr><th>日期</th><th class="num">权益</th><th class="num">收益</th><th class="num">持仓数</th><th class="num">现金</th></tr>
+<tr><td>2027-01-01</td><td class="num">$19,989.47</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">5</td><td class="num">$12.71</td></tr><tr><td>2026-12-31</td><td class="num">$19,989.48</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">5</td><td class="num">$10.44</td></tr><tr><td>2026-12-30</td><td class="num">$19,989.43</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">5</td><td class="num">$18.38</td></tr><tr><td>2026-12-29</td><td class="num">$19,989.44</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">5</td><td class="num">$4.51</td></tr><tr><td>2026-12-24</td><td class="num">$19,989.43</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">5</td><td class="num">$14.41</td></tr><tr><td>2026-12-23</td><td class="num">$19,989.37</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">4</td><td class="num">$17.88</td></tr><tr><td>2026-12-22</td><td class="num">$19,989.23</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">6</td><td class="num">$47.57</td></tr><tr><td>2026-12-18</td><td class="num">$19,989.23</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">4</td><td class="num">$5.04</td></tr><tr><td>2026-12-17</td><td class="num">$19,989.20</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">5</td><td class="num">$12.82</td></tr><tr><td>2026-12-16</td><td class="num">$20,000.00</td>
+          <td class="num" style="color:#3fb950">+0.00%</td>
+          <td class="num">0</td><td class="num">$20,000.00</td></tr><tr><td>2026-12-15</td><td class="num">$20,000.00</td>
+          <td class="num" style="color:#3fb950">+0.00%</td>
+          <td class="num">0</td><td class="num">$20,000.00</td></tr><tr><td>2026-12-10</td><td class="num">$20,000.00</td>
+          <td class="num" style="color:#3fb950">+0.00%</td>
+          <td class="num">0</td><td class="num">$20,000.00</td></tr><tr><td>2026-12-09</td><td class="num">$19,989.57</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">6</td><td class="num">$3.01</td></tr><tr><td>2026-12-08</td><td class="num">$19,989.75</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">5</td><td class="num">$3.51</td></tr><tr><td>2026-12-04</td><td class="num">$19,995.93</td>
+          <td class="num" style="color:#f85149">-0.02%</td>
+          <td class="num">6</td><td class="num">$12,218.09</td></tr><tr><td>2026-12-03</td><td class="num">$19,989.46</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">4</td><td class="num">$22.23</td></tr><tr><td>2026-12-02</td><td class="num">$19,989.61</td>
+          <td class="num" style="color:#f85149">-0.05%</td>
+          <td class="num">5</td><td class="num">$0.98</td></tr><tr><td>2026-12-01</td><td class="num">$19,988.37</td>
+          <td class="num" style="color:#f85149">-0.06%</td>
+          <td class="num">4</td><td class="num">$11.61</td></tr><tr><td>2026-11-27</td><td class="num">$19,988.28</td>
+          <td class="num" style="color:#f85149">-0.06%</td>
+          <td class="num">5</td><td class="num">$32.58</td></tr><tr><td>2026-11-25</td><td class="num">$20,000.00</td>
+          <td class="num" style="color:#3fb950">+0.00%</td>
+          <td class="num">0</td><td class="num">$20,000.00</td></tr></table></div>
+
+<div class="footer">
+  自动生成: 2027-01-01 05:32:53 北京时间 | Claude Code 量化模型 | 模拟交易仅供参考
+  | <a href="index.html" style="color:#58a6ff">返回综合 Dashboard</a>
+</div>
+</body></html>
